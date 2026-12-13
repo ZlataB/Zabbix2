@@ -24,25 +24,104 @@
 
 ### Задание 1
 
-`Приведите ответ в свободной форме........`
+# Установка Zabbix Server на Debian 11
 
-1. `Заполните здесь этапы выполнения, если требуется ....`
-2. `Заполните здесь этапы выполнения, если требуется ....`
-3. `Заполните здесь этапы выполнения, если требуется ....`
-4. `Заполните здесь этапы выполнения, если требуется ....`
-5. `Заполните здесь этапы выполнения, если требуется ....`
-6. 
+## Описание
 
+В рамках работы были установлены PostgreSQL 13, Zabbix Server 6.0, Zabbix Web Frontend и Apache2 на виртуальной машине Yandex Cloud под управлением Debian 11.
+
+## Использованные команды
+
+### 1. Обновление списка пакетов и установка PostgreSQL
+
+```bash
+apt update
+apt install -y postgresql postgresql-contrib
 ```
-Поле для вставки кода...
-....
-....
-....
-....
+Назначение: обновление списка пакетов и установка PostgreSQL для хранения данных мониторинга.
+
+### 2. Подключение репозитория Zabbix
+
+```bash
+cd /tmp
+wget https://repo.zabbix.com/zabbix/7.0/debian/pool/main/z/zabbix-release/zabbix-release_latest_7.0+debian11_all.deb
+dpkg -i zabbix-release_latest_7.0+debian11_all.deb
+sed -i 's#zabbix/7.0/debian#zabbix/6.0/debian#g' /etc/apt/sources.list.d/zabbix.list
+apt update
+```
+Назначение: подключение официального репозитория Zabbix и получение пакетов совместимой с Debian 11 версии 6.0.
+
+### 3. Установка Zabbix и Apache
+
+```bash
+apt install -y zabbix-server-pgsql zabbix-frontend-php zabbix-apache-conf zabbix-sql-scripts zabbix-agent apache2
+```
+Назначение: установка сервера Zabbix, веб-интерфейса, SQL-скриптов, агента мониторинга и веб-сервера Apache.
+
+### 4. Создание базы данных PostgreSQL
+
+```bash
+su - postgres -c "createuser --pwprompt zabbix"
+su - postgres -c "createdb -O zabbix zabbix"
+```
+Назначение: создание пользователя и базы данных для работы Zabbix.
+
+### 5. Импорт структуры базы данных
+
+```bash
+su - postgres -c "zcat /usr/share/zabbix-sql-scripts/postgresql/server.sql.gz | psql zabbix"
+```
+Назначение: импорт таблиц и начальной структуры Zabbix в PostgreSQL.
+
+### 6. Настройка прав доступа к базе данных
+
+```bash
+su - postgres -c "psql -d zabbix -c 'DO \$\$ DECLARE r RECORD; BEGIN FOR r IN SELECT tablename FROM pg_tables WHERE schemaname = '\''public'\'' LOOP EXECUTE format('\''ALTER TABLE public.%I OWNER TO zabbix'\'', r.tablename); END LOOP; END \$\$;'"
+
+su - postgres -c "psql -d zabbix -c 'DO \$\$ DECLARE r RECORD; BEGIN FOR r IN SELECT sequencename FROM pg_sequences WHERE schemaname = '\''public'\'' LOOP EXECUTE format('\''ALTER SEQUENCE public.%I OWNER TO zabbix'\'', r.sequencename); END LOOP; END \$\$;'"
+```
+Назначение: передача владения таблицами и последовательностями пользователю zabbix для обеспечения доступа сервера к базе данных.
+
+### 7. Настройка Zabbix Server
+
+```bash
+nano /etc/zabbix/zabbix_server.conf
 ```
 
-`При необходимости прикрепитe сюда скриншоты
-![Название скриншота 1](ссылка на скриншот 1)`
+В конфигурационный файл добавлены параметры:
+
+```ini
+DBName=zabbix
+DBUser=zabbix
+DBPassword=МОЙ_ПАРОЛЬ
+```
+
+Назначение: настройка подключения Zabbix Server к базе данных PostgreSQL.
+
+### 8. Запуск и включение служб
+
+```bash
+systemctl enable zabbix-server apache2
+systemctl restart zabbix-server apache2
+systemctl status zabbix-server --no-pager
+systemctl status apache2 --no-pager
+```
+Назначение: включение автоматического запуска служб, их перезапуск и проверка работоспособности.
+
+## Проверка работы
+
+Веб-интерфейс Zabbix доступен по адресу:
+
+```text
+http://89.169.152.235/zabbix
+```
+
+После установки выполнен вход в веб-интерфейс Zabbix.
+
+## Скриншот
+
+![Вход в веб-интерфейс Zabbix]
+<img width="2867" height="1528" alt="image" src="https://github.com/user-attachments/assets/9bfb52d9-1828-4cb4-81d7-bbf2793d3733" />
 
 
 ---
