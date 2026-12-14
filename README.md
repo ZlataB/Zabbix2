@@ -121,7 +121,7 @@ http://89.169.152.235/zabbix
 ## Скриншот
 
 
-![Вход в веб-интерфейс Zabbix]
+Вход в веб-интерфейс Zabbix
 <img width="2867" height="1528" alt="image" src="https://github.com/user-attachments/assets/9bfb52d9-1828-4cb4-81d7-bbf2793d3733" />
 
 
@@ -153,16 +153,20 @@ http://89.169.152.235/zabbix
 ### Результаты выполнения
 
 1. **Подключённые хосты в разделе `Data collection (Configuration) -> Hosts`:**
-![Подключённые хосты Zabbix]
+
+Подключённые хосты Zabbix
 <img width="2867" height="1528" alt="image" src="https://github.com/user-attachments/assets/9bfb52d9-1828-4cb4-81d7-bbf2793d3733" />
+
 <img width="2868" height="1119" alt="image" src="https://github.com/user-attachments/assets/83146822-0bde-477a-98a6-fc3daca1767c" />
 
 3. **Лог работы `zabbix-agent` на втором хосте (`zlolinux`):**
-![Лог Zabbix Agent](img/3-zabbix-agent-log.png)
+
+Лог Zabbix Agent
 <img width="2847" height="1548" alt="image" src="https://github.com/user-attachments/assets/66cbe7ce-d19a-40fa-84aa-0f0ddd119489" />
 
 4. **Поступающие метрики с обоих хостов в разделе `Monitoring -> Latest data`:**
-![Latest data с обоих хостов](img/4-zabbix-latest-data.png)
+
+Latest data с обоих хостов
 <img width="1424" height="1153" alt="image" src="https://github.com/user-attachments/assets/3995ec76-46bb-4f7f-b9a2-5d8b63a7139b" />
 
 
